@@ -1,32 +1,36 @@
 <script setup lang="ts">
 import { shallowRef, watch } from 'vue'
+import RocketPhotoSkeleton from './RocketPhotoSkeleton.vue'
 
 const props = withDefaults(defineProps<{
   src: string | null
   alt: string
   loading?: 'lazy' | 'eager'
+  showSkeleton?: boolean
 }>(), { loading: 'lazy' })
 
-const failed = shallowRef(false)
-watch(() => props.src, () => { failed.value = false })
+const status = shallowRef<'loading' | 'loaded' | 'failed'>('loading')
+watch(() => props.src, () => { status.value = 'loading' })
 </script>
 
 <template>
   <div class="rocket-image">
     <img
-      v-if="src && !failed"
+      v-if="src && status !== 'failed'"
       :key="src"
       class="photo"
       :src="src"
       :alt="alt"
       :loading="loading"
       decoding="async"
-      @error="failed = true"
+      @load="status = 'loaded'"
+      @error="status = 'failed'"
     >
     <div v-else class="missing-image">
       <span class="orbit-mark" aria-hidden="true" />
       <span>Image unavailable</span>
     </div>
+    <RocketPhotoSkeleton v-if="showSkeleton && src && status === 'loading'" class="pending-photo" />
   </div>
 </template>
 
@@ -39,6 +43,7 @@ watch(() => props.src, () => { failed.value = false })
 }
 
 .photo,
+.pending-photo,
 .missing-image {
   position: absolute;
   inset: 0;

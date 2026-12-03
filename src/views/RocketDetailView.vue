@@ -2,6 +2,7 @@
 import { computed, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import RocketImage from '@/components/RocketImage.vue'
+import RocketPhotoSkeleton from '@/components/RocketPhotoSkeleton.vue'
 import type { Rocket } from '@/data/rockets'
 import { useRockets } from '@/stores/rockets'
 
@@ -72,6 +73,7 @@ watch([() => route.params.id, attempt], async ([id], _previous, onCleanup) => {
         :src="state.rocket.imageUrl"
         :alt="state.rocket.name"
         loading="eager"
+        show-skeleton
       />
       <div class="detail-body">
         <p class="detail-description">{{ state.rocket.description || 'Description unavailable.' }}</p>
@@ -92,9 +94,22 @@ watch([() => route.params.id, attempt], async ([id], _previous, onCleanup) => {
         </dl>
       </div>
     </article>
-    <div v-else-if="state.status === 'loading'" class="status-panel" role="status">
-      Loading rocket details…
-    </div>
+    <template v-else-if="state.status === 'loading'">
+      <p class="loading-announcement" role="status">Loading rocket details…</p>
+      <div class="detail-layout detail-skeleton" aria-hidden="true">
+        <div class="detail-title"><span class="skeleton-line skeleton-name" /></div>
+        <RocketPhotoSkeleton class="detail-image" />
+        <div class="detail-body">
+          <div class="skeleton-description">
+            <span v-for="line in 3" :key="line" class="skeleton-line" />
+          </div>
+          <div class="facts-title"><span class="skeleton-line skeleton-subtitle" /></div>
+          <div v-for="row in 3" :key="row" class="fact skeleton-fact">
+            <span class="skeleton-line" /><span class="skeleton-line" />
+          </div>
+        </div>
+      </div>
+    </template>
     <section v-else-if="state.status === 'error'" class="status-panel" role="alert">
       <h1 class="status-title">Could not load this rocket</h1>
       <p class="status-message">{{ state.message }}</p>
@@ -205,6 +220,32 @@ watch([() => route.params.id, attempt], async ([id], _previous, onCleanup) => {
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+
+.loading-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skeleton-line {
+  display: block;
+  height: .78rem;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.skeleton-name { width: 72%; height: .7em; margin-block: .145em; }
+.skeleton-description { display: grid; gap: .85rem; padding-block: .45rem; }
+.skeleton-description :last-child { width: 66%; }
+.skeleton-subtitle { width: 9rem; height: 1rem; }
+.skeleton-fact { align-items: center; min-height: 3.15rem; }
+.skeleton-fact > :first-child { width: 58%; }
+.skeleton-fact > :last-child { justify-self: end; width: 65%; }
 
 .status-panel {
   padding: clamp(24px, 5vw, 64px);

@@ -23,11 +23,8 @@ watch(() => props.src, () => { failed.value = false })
       decoding="async"
       @error="failed = true"
     >
-    <div
-      v-else
-      class="missing-image"
-    >
-      <span class="image-mark" aria-hidden="true" />
+    <div v-else class="missing-image">
+      <span class="orbit-mark" aria-hidden="true" />
       <span>Image unavailable</span>
     </div>
   </div>
@@ -35,42 +32,57 @@ watch(() => props.src, () => { failed.value = false })
 
 <style scoped>
 .rocket-image {
-  overflow: hidden;
   position: relative;
+  overflow: hidden;
   isolation: isolate;
-  background: #303735;
+  background: var(--tint);
 }
 
 .photo,
 .missing-image {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.photo {
-  display: block;
-  object-fit: cover;
-}
+.photo { object-fit: cover; }
 
 .missing-image {
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 12px;
-  color: #d1d4c9;
-  background: #303735;
-  font: 500 0.73rem/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+  gap: 14px;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 550;
 }
 
-.image-mark {
-  display: block;
-  width: 30px;
-  height: 24px;
+.orbit-mark {
+  position: relative;
+  width: 42px;
+  height: 42px;
   border: 1px solid currentColor;
-  border-radius: 3px;
-  background:
-    radial-gradient(circle at 72% 27%, currentColor 0 1.5px, transparent 2px),
-    linear-gradient(135deg, transparent 52%, currentColor 53% 56%, transparent 57%) left / 58% 80% no-repeat,
-    linear-gradient(45deg, transparent 43%, currentColor 44% 47%, transparent 48%) right bottom / 58% 50% no-repeat;
+  border-radius: 50%;
+  color: var(--accent);
+}
+
+.orbit-mark::before {
+  content: '';
+  position: absolute;
+  inset: 9px -10px;
+  transform: rotate(-34deg);
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.orbit-mark::after {
+  content: '';
+  position: absolute;
+  inset: 2px -4px auto auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 </style>

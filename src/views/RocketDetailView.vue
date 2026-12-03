@@ -61,37 +61,35 @@ watch([() => route.params.id, attempt], async ([id], _previous, onCleanup) => {
 <template>
   <div class="detail container">
     <RouterLink :to="backTarget" class="back-link">
-      <span aria-hidden="true">←</span>
+      <span class="back-chevron" aria-hidden="true" />
       Back to catalog
     </RouterLink>
 
-    <article v-if="state.status === 'ready'" aria-labelledby="rocket-name">
+    <article v-if="state.status === 'ready'" class="detail-layout" aria-labelledby="rocket-name">
       <h1 id="rocket-name" class="detail-title">{{ state.rocket.name }}</h1>
-      <div class="detail-layout">
-        <RocketImage
-          class="detail-image"
-          :src="state.rocket.imageUrl"
-          :alt="state.rocket.name"
-          loading="eager"
-        />
-        <div class="detail-body">
-          <h2 class="section-title">Overview</h2>
-          <p class="detail-description">{{ state.rocket.description || 'Description unavailable.' }}</p>
-          <dl class="flight-data">
-            <div class="fact">
-              <dt>Cost per launch</dt>
-              <dd>{{ state.rocket.launchCost === null ? 'Not available' : currency.format(state.rocket.launchCost) }}</dd>
-            </div>
-            <div class="fact">
-              <dt>Country</dt>
-              <dd>{{ state.rocket.country || 'Not available' }}</dd>
-            </div>
-            <div class="fact">
-              <dt>First flight</dt>
-              <dd>{{ formatFirstFlight(state.rocket.firstFlight) }}</dd>
-            </div>
-          </dl>
-        </div>
+      <RocketImage
+        class="detail-image"
+        :src="state.rocket.imageUrl"
+        :alt="state.rocket.name"
+        loading="eager"
+      />
+      <div class="detail-body">
+        <p class="detail-description">{{ state.rocket.description || 'Description unavailable.' }}</p>
+        <h2 class="facts-title">Flight specifications</h2>
+        <dl class="flight-data">
+          <div class="fact">
+            <dt>First flight</dt>
+            <dd>{{ formatFirstFlight(state.rocket.firstFlight) }}</dd>
+          </div>
+          <div class="fact">
+            <dt>Country</dt>
+            <dd>{{ state.rocket.country || 'Not available' }}</dd>
+          </div>
+          <div class="fact">
+            <dt>Cost per launch</dt>
+            <dd>{{ state.rocket.launchCost === null ? 'Not available' : currency.format(state.rocket.launchCost) }}</dd>
+          </div>
+        </dl>
       </div>
     </article>
     <div v-else-if="state.status === 'loading'" class="status-panel" role="status">
@@ -111,128 +109,139 @@ watch([() => route.params.id, attempt], async ([id], _previous, onCleanup) => {
 
 <style scoped>
 .detail {
-  padding-block: clamp(24px, 3vw, 42px) clamp(48px, 8vw, 110px);
+  padding-block: clamp(16px, 2.8vw, 36px) clamp(48px, 6vw, 88px);
 }
 
 .back-link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-height: 44px;
-  color: var(--muted);
-  font-size: 0.92rem;
-  font-weight: 550;
+  margin-bottom: clamp(12px, 2vw, 22px);
+  color: var(--accent);
+  font-size: .9rem;
+  font-weight: 620;
   text-decoration: none;
 }
 
-.detail-title {
-  margin: clamp(14px, 3vw, 42px) 0 clamp(25px, 3.5vw, 46px);
-  color: var(--ink);
-  font-size: clamp(2.65rem, 6.7vw, 6.2rem);
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: -0.065em;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
+.back-chevron {
+  width: 8px;
+  height: 8px;
+  margin-left: 3px;
+  border: solid currentColor;
+  border-width: 0 0 1.5px 1.5px;
+  transform: rotate(45deg);
 }
 
 .detail-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  gap: clamp(24px, 4vw, 66px);
-  align-items: start;
+  grid-template-areas: "image title" "image body";
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-height: clamp(395px, 37vw, 540px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+  --inset: clamp(26px, 3.3vw, 52px);
 }
 
-.detail-image {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  border-radius: 5px;
+.detail-image { grid-area: image; }
+.detail-title {
+  grid-area: title;
+  margin: 0;
+  padding: var(--inset) var(--inset) 0;
+  font: 600 clamp(2.8rem, 5.2vw, 5.1rem)/.99 var(--display);
+  letter-spacing: -.028em;
+  overflow-wrap: anywhere;
 }
 
 .detail-body {
+  grid-area: body;
   min-width: 0;
-  padding-top: 2px;
-}
-
-.section-title {
-  margin: 0 0 12px;
-  color: var(--ink);
-  font-size: 1.45rem;
-  font-weight: 650;
-  letter-spacing: -0.04em;
+  padding: 18px var(--inset) var(--inset);
 }
 
 .detail-description {
   margin: 0;
+  max-width: 66ch;
   color: var(--muted);
-  font-size: 1.04rem;
+  font-size: 1rem;
   line-height: 1.65;
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
 
-.flight-data {
-  margin: clamp(22px, 3vw, 36px) 0 0;
-  border-top: 1px solid var(--line);
+.facts-title {
+  margin: clamp(24px, 3.25vw, 46px) 0 10px;
+  color: var(--ink);
+  font-size: 1.06rem;
+  font-weight: 680;
+  letter-spacing: -.025em;
 }
+
+.flight-data { margin: 0; }
 
 .fact {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
   align-items: baseline;
-  gap: 14px;
-  padding-block: 16px;
-  border-bottom: 1px solid var(--line);
+  gap: 12px;
+  padding-block: 13px;
+  border-top: 1px solid var(--line);
 }
 
 .fact dt {
   color: var(--muted);
-  font-size: 0.91rem;
+  font-size: .9rem;
 }
 
 .fact dd {
   margin: 0;
   color: var(--ink);
   text-align: end;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: .97rem;
+  font-weight: 620;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
 .status-panel {
-  margin-top: 24px;
-  padding-block: clamp(35px, 7vw, 90px);
-  border-block: 1px solid var(--line);
+  padding: clamp(24px, 5vw, 64px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
   color: var(--muted);
+  background: var(--surface);
 }
 
 .status-title {
   margin: 0 0 10px;
   color: var(--ink);
-  font-size: clamp(1.8rem, 4vw, 3rem);
-  letter-spacing: -0.045em;
+  font: 600 clamp(2rem, 4vw, 3rem)/1.05 var(--display);
 }
 
-.status-message {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.status-panel .button {
-  margin-top: 20px;
-}
+.status-message { margin: 0; overflow-wrap: anywhere; }
+.status-panel .button { margin-top: 20px; }
 
 @media (hover: hover) and (pointer: fine) {
-  .back-link:hover {
-    color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
+  .back-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 
 @media (max-width: 760px) {
-  .detail-layout { grid-template-columns: minmax(0, 1fr); }
-  .detail-image { aspect-ratio: 16 / 10; }
+  .detail-layout {
+    grid-template-areas: "title" "image" "body";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    min-height: 0;
+    --inset: clamp(17px, 4vw, 28px);
+  }
+
+  .detail-title {
+    padding-block: var(--inset);
+    font-size: clamp(2.55rem, 8.3vw, 4rem);
+  }
+
+  .detail-image { aspect-ratio: 1.65; }
+  .detail-body { padding-block: var(--inset); }
 }
 </style>

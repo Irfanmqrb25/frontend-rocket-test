@@ -32,7 +32,7 @@ The production build is written to `dist/`. If you host the build, configure the
 - `src/stores/rockets.ts` owns the in-memory catalog, request state, detail cache and local additions.
 - `src/views/` coordinates the two routes. Cards, images and the add form live in `src/components/`.
 
-The cover shows the SpaceX Crew-1 launch, photographed by NASA/Aubrey Gemignani on November 15, 2020. [NASA photograph](https://images.nasa.gov/details/NHQ202011150031)
+The cover shows Falcon Heavy launching the Psyche spacecraft on October 13, 2023. Photograph by NASA/Kevin O’Connell & Kevin Davis. [NASA image archive](https://images.nasa.gov/details/KSC-20231013-PH-KED04_0019)
 
 ## Original assignment
 

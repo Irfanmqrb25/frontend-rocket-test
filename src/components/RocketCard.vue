@@ -1,12 +1,15 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { Rocket } from '@/data/rockets'
 import RocketImage from './RocketImage.vue'
 
-defineProps<{
+const props = defineProps<{
   rocket: Rocket
   search: string
 }>()
+
+const firstFlightYear = computed(() => props.rocket.firstFlight?.split('-')[0])
 </script>
 
 <template>
@@ -20,91 +23,91 @@ defineProps<{
       }"
       :aria-label="rocket.name"
     >
-      <RocketImage
-        class="card-image"
-        :src="rocket.imageUrl"
-        :alt="rocket.name"
-      />
-      <div class="card-title-row">
+      <RocketImage class="card-image" :src="rocket.imageUrl" alt="" />
+      <div class="card-body">
         <h3 class="card-title">{{ rocket.name }}</h3>
-        <span class="card-arrow" aria-hidden="true">↗</span>
+        <p class="card-description">{{ rocket.description || 'Description unavailable.' }}</p>
+        <p v-if="firstFlightYear" class="card-flight">
+          First flight
+          <time :datetime="firstFlightYear">{{ firstFlightYear }}</time>
+        </p>
       </div>
-      <p class="card-description">
-        {{ rocket.description || 'Description unavailable.' }}
-      </p>
     </RouterLink>
   </article>
 </template>
 
 <style scoped>
-.rocket-card {
+.rocket-card,
+.card-link {
+  height: 100%;
   min-width: 0;
 }
 
 .card-link {
-  display: block;
-  color: inherit;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--surface);
   text-decoration: none;
-  border-radius: 5px;
 }
 
 .card-image {
-  aspect-ratio: 16 / 10;
-  border-radius: 5px;
+  width: 100%;
+  aspect-ratio: 1.8;
 }
 
-.card-title-row {
+.card-body {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 15px;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(17px, 1.6vw, 24px);
 }
 
 .card-title {
+  max-width: 100%;
   margin: 0;
-  color: var(--ink);
-  font-size: clamp(1.18rem, 1.8vw, 1.46rem);
-  font-weight: 650;
-  line-height: 1.25;
-  letter-spacing: -0.045em;
+  font-size: clamp(1.23rem, 1.7vw, 1.52rem);
+  font-weight: 680;
+  line-height: 1.18;
+  letter-spacing: -.045em;
   overflow-wrap: anywhere;
 }
 
-.card-arrow {
-  flex: none;
-  color: var(--ink);
-  font-size: 1.12rem;
-  line-height: 1;
-}
-
 .card-description {
+  max-width: 100%;
   display: -webkit-box;
-  margin: 7px 0 0;
+  margin: 8px 0 0;
   overflow: hidden;
   color: var(--muted);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: 0.94rem;
-  line-height: 1.55;
+  font-size: .91rem;
+  line-height: 1.52;
   overflow-wrap: anywhere;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .card-link:hover .card-title {
-    text-decoration: underline;
-    text-underline-offset: 0.14em;
-    text-decoration-thickness: 1px;
-  }
+.card-flight {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: auto 0 0;
+  padding-top: 19px;
+  color: var(--muted);
+  font-size: .79rem;
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .card-arrow {
-    transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
+.card-flight time {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: 680;
+}
 
-  .card-link:hover .card-arrow {
-    transform: translate(2px, -2px);
-  }
+@media (hover: hover) and (pointer: fine) {
+  .card-link:hover { border-color: var(--accent); }
+  .card-link:hover .card-title { color: var(--accent); }
 }
 </style>

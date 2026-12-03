@@ -7,13 +7,16 @@ import { RouterLink, RouterView } from 'vue-router'
   <header class="masthead">
     <div class="container masthead-inner">
       <RouterLink class="wordmark" :to="{ name: 'rockets' }" aria-label="Orbit Atlas home">
-        <img src="/orbit.svg" alt="" width="35" height="35">
-        <span>Orbit Atlas</span>
+        <img src="/orbit.svg" alt="" width="38" height="38">
+        Orbit Atlas
       </RouterLink>
-      <nav aria-label="Main navigation">
+      <nav class="navigation" aria-label="Main navigation">
         <RouterLink class="catalog-nav" :to="{ name: 'rockets', hash: '#catalog' }">Catalog</RouterLink>
         <a class="source-nav" href="https://thespacedevs.com/llapi" target="_blank" rel="noopener noreferrer">
-          Data source <span aria-hidden="true">↗</span>
+          Launch Library
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M9 2.5h4.5V7m-.3-4.2L7.6 8.4M7 3.5H3v9.6h9.6V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </a>
       </nav>
     </div>
@@ -21,32 +24,39 @@ import { RouterLink, RouterView } from 'vue-router'
   <main id="main-content" tabindex="-1">
     <RouterView />
   </main>
-  <footer>
+  <footer class="footer">
     <div class="container colophon">
       <span class="footer-name">Orbit Atlas</span>
-      <span>Rocket data by <a href="https://thespacedevs.com/llapi">The Space Devs</a></span>
+      <span>Data from <a href="https://thespacedevs.com/llapi">The Space Devs</a></span>
     </div>
   </footer>
 </template>
 
 <style scoped>
-.masthead { border-bottom: 1px solid var(--line); }
-.masthead-inner, nav, .wordmark, .colophon { display: flex; align-items: center; }
+.masthead { background: var(--surface); border-bottom: 1px solid var(--line); }
+.masthead-inner, .navigation, .wordmark, .colophon { display: flex; align-items: center; }
 .masthead-inner, .colophon { justify-content: space-between; }
-.masthead-inner { min-height: 71px; }
-.wordmark { gap: 10px; color: var(--ink); text-decoration: none; font-size: 1.33rem; font-weight: 710; letter-spacing: -.06em; }
-nav { gap: clamp(20px, 4vw, 48px); }
-nav a { display: inline-flex; align-items: center; gap: 6px; padding: 10px 0; text-decoration: none; font-size: .87rem; font-weight: 590; }
+.masthead-inner { min-height: 72px; gap: 1rem; }
+.wordmark {
+  gap: .63rem; flex-shrink: 0; color: var(--ink); text-decoration: none;
+  font-size: 1.38rem; font-weight: 750; letter-spacing: -.065em;
+}
+.navigation { gap: clamp(16px, 3.5vw, 42px); }
+.navigation a {
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; text-decoration: none;
+  font-size: .89rem; font-weight: 650;
+}
 .source-nav { color: var(--muted); }
-.catalog-nav.router-link-active { text-decoration: underline; text-underline-offset: 5px; text-decoration-color: #b9832c; text-decoration-thickness: 2px; }
-footer { margin-top: auto; border-top: 1px solid var(--line); }
-.colophon { min-height: 74px; gap: 16px; color: var(--muted); font-size: .77rem; }
-.footer-name { font-size: .96rem; font-weight: 700; color: var(--ink); letter-spacing: -.045em; }
+.catalog-nav.router-link-active { color: var(--accent); text-decoration: underline; text-underline-offset: .38rem; text-decoration-thickness: 2px; }
+@media (hover: hover) { .navigation a:hover { color: var(--accent); } }
+.footer { border-top: 1px solid var(--line); }
+.colophon { min-height: 72px; gap: 1rem; color: var(--muted); font-size: .8rem; }
+.footer-name { color: var(--ink); font-size: .98rem; font-weight: 700; letter-spacing: -.045em; }
 @media (max-width: 480px) {
-  .masthead-inner { min-height: 60px; }
-  .wordmark { font-size: 1.15rem; gap: 7px; }
-  .wordmark img { width: 30px; height: 30px; }
-  nav { gap: 14px; }
-  nav a { font-size: .8rem; }
+  .masthead-inner { min-height: 60px; gap: .5rem; }
+  .wordmark { gap: .4rem; font-size: 1.12rem; }
+  .wordmark img { width: 29px; height: 29px; }
+  .navigation { gap: 14px; }
+  .navigation a { font-size: .8rem; }
 }
 </style>

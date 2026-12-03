@@ -101,49 +101,88 @@ function save(event: SubmitEvent) {
 
 <style scoped>
 .rocket-dialog {
-  box-sizing: border-box;
-  width: min(34rem, calc(100% - 2rem));
+  width: min(36rem, calc(100% - 1.5rem));
   max-width: none;
-  max-height: calc(100dvh - 2rem);
+  max-height: calc(100dvh - 1.5rem);
   margin: auto;
-  padding: clamp(1.25rem, 4vw, 2rem);
+  padding: 0;
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--paper);
+  border-radius: 14px;
+  background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 16px 75px rgb(25 24 19 / 20%);
+  --dialog-inset: clamp(18px, 4vw, 32px);
 }
 
-.rocket-dialog::backdrop { background: rgb(28 29 27 / 54%); }
-.dialog-header { margin-block-end: 1.35rem; }
-.dialog-title { margin: 0; font-size: clamp(1.8rem, 5vw, 2.15rem); line-height: 1.12; letter-spacing: -.045em; }
-.dialog-help { margin: .55rem 0 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.rocket-dialog::backdrop { background: rgb(13 25 48 / 55%); }
 
-.rocket-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.dialog-header {
+  padding: var(--dialog-inset);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.dialog-title {
+  margin: 0;
+  font: 600 clamp(2rem, 5vw, 2.65rem)/1.05 var(--display);
+  letter-spacing: -.025em;
+}
+
+.dialog-help {
+  margin: .6rem 0 0;
+  max-width: 45ch;
+  color: var(--muted);
+  font-size: .9rem;
+  line-height: 1.5;
+}
+
+.rocket-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: var(--dialog-inset);
+}
+
 .full-width { grid-column: 1 / -1; }
-.form-field { display: grid; min-width: 0; align-content: start; gap: .4rem; font-size: .84rem; font-weight: 600; }
+
+.form-field {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 6px;
+  font-size: .87rem;
+  font-weight: 620;
+}
+
 .form-control {
-  box-sizing: border-box;
   width: 100%;
   min-width: 0;
   min-height: 44px;
-  padding: .6rem .7rem;
-  border: 1px solid #83887b;
-  border-radius: 3px;
-  background: #fffefa;
+  padding: .58rem .7rem;
+  border: 1px solid color-mix(in srgb, var(--muted) 74%, var(--surface));
+  border-radius: 7px;
+  background: var(--surface);
   color: var(--ink);
-  font: inherit;
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.35;
 }
-.form-textarea { resize: vertical; }
-.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; border-top: 1px solid var(--line); padding-top: 1.15rem; margin-top: .25rem; }
 
-@media (max-width: 28rem) {
-  .rocket-form { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+.form-control::placeholder { color: var(--muted); }
+.form-textarea { resize: vertical; }
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 18px;
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
 }
 
+@media (max-width: 28rem) {
+  .rocket-form { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
 </style>

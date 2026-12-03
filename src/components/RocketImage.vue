@@ -1,16 +1,24 @@
 <script setup lang="ts">
-import { shallowRef, watch } from 'vue'
-import RocketPhotoSkeleton from './RocketPhotoSkeleton.vue'
+import { shallowRef, watch } from "vue";
+import RocketPhotoSkeleton from "./RocketPhotoSkeleton.vue";
 
-const props = withDefaults(defineProps<{
-  src: string | null
-  alt: string
-  loading?: 'lazy' | 'eager'
-  showSkeleton?: boolean
-}>(), { loading: 'lazy' })
+const props = withDefaults(
+  defineProps<{
+    src: string | null;
+    alt: string;
+    loading?: "lazy" | "eager";
+    showSkeleton?: boolean;
+  }>(),
+  { loading: "lazy" },
+);
 
-const status = shallowRef<'loading' | 'loaded' | 'failed'>('loading')
-watch(() => props.src, () => { status.value = 'loading' })
+const status = shallowRef<"loading" | "loaded" | "failed">("loading");
+watch(
+  () => props.src,
+  () => {
+    status.value = "loading";
+  },
+);
 </script>
 
 <template>
@@ -25,12 +33,15 @@ watch(() => props.src, () => { status.value = 'loading' })
       decoding="async"
       @load="status = 'loaded'"
       @error="status = 'failed'"
-    >
+    />
     <div v-else class="missing-image">
       <span class="orbit-mark" aria-hidden="true" />
       <span>Image unavailable</span>
     </div>
-    <RocketPhotoSkeleton v-if="showSkeleton && src && status === 'loading'" class="pending-photo" />
+    <RocketPhotoSkeleton
+      v-if="showSkeleton && src && status === 'loading'"
+      class="pending-photo"
+    />
   </div>
 </template>
 
@@ -51,7 +62,9 @@ watch(() => props.src, () => { status.value = 'loading' })
   height: 100%;
 }
 
-.photo { object-fit: cover; }
+.photo {
+  object-fit: cover;
+}
 
 .missing-image {
   display: grid;
@@ -59,7 +72,7 @@ watch(() => props.src, () => { status.value = 'loading' })
   justify-items: center;
   gap: 14px;
   color: var(--muted);
-  font-size: .82rem;
+  font-size: 0.82rem;
   font-weight: 550;
 }
 
@@ -73,7 +86,7 @@ watch(() => props.src, () => { status.value = 'loading' })
 }
 
 .orbit-mark::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 9px -10px;
   transform: rotate(-34deg);
@@ -82,7 +95,7 @@ watch(() => props.src, () => { status.value = 'loading' })
 }
 
 .orbit-mark::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 2px -4px auto auto;
   width: 6px;

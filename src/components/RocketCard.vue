@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
-import type { Rocket } from '@/data/rockets'
-import RocketImage from './RocketImage.vue'
+import { computed } from "vue";
+import { RouterLink } from "vue-router";
+import type { Rocket } from "@/data/rockets";
+import RocketImage from "./RocketImage.vue";
 
 const props = defineProps<{
-  rocket: Rocket
-  search: string
-}>()
+  rocket: Rocket;
+  search: string;
+}>();
 
-const firstFlightYear = computed(() => props.rocket.firstFlight?.split('-')[0])
+const firstFlightYear = computed(() => props.rocket.firstFlight?.split("-")[0]);
 </script>
 
 <template>
@@ -26,7 +26,9 @@ const firstFlightYear = computed(() => props.rocket.firstFlight?.split('-')[0])
       <RocketImage class="card-image" :src="rocket.imageUrl" alt="" />
       <div class="card-body">
         <h3 class="card-title">{{ rocket.name }}</h3>
-        <p class="card-description">{{ rocket.description || 'Description unavailable.' }}</p>
+        <p class="card-description">
+          {{ rocket.description || "Description unavailable." }}
+        </p>
         <p v-if="firstFlightYear" class="card-flight">
           First flight
           <time :datetime="firstFlightYear">{{ firstFlightYear }}</time>
@@ -73,7 +75,7 @@ const firstFlightYear = computed(() => props.rocket.firstFlight?.split('-')[0])
   font-size: clamp(1.23rem, 1.7vw, 1.52rem);
   font-weight: 680;
   line-height: 1.18;
-  letter-spacing: -.045em;
+  letter-spacing: -0.045em;
   overflow-wrap: anywhere;
 }
 
@@ -85,7 +87,7 @@ const firstFlightYear = computed(() => props.rocket.firstFlight?.split('-')[0])
   color: var(--muted);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: .91rem;
+  font-size: 0.91rem;
   line-height: 1.52;
   overflow-wrap: anywhere;
 }
@@ -97,7 +99,7 @@ const firstFlightYear = computed(() => props.rocket.firstFlight?.split('-')[0])
   margin: auto 0 0;
   padding-top: 19px;
   color: var(--muted);
-  font-size: .79rem;
+  font-size: 0.79rem;
 }
 
 .card-flight time {
@@ -107,7 +109,11 @@ const firstFlightYear = computed(() => props.rocket.firstFlight?.split('-')[0])
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .card-link:hover { border-color: var(--accent); }
-  .card-link:hover .card-title { color: var(--accent); }
+  .card-link:hover {
+    border-color: var(--accent);
+  }
+  .card-link:hover .card-title {
+    color: var(--accent);
+  }
 }
 </style>

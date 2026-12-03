@@ -1,62 +1,74 @@
 <script setup lang="ts">
-import { computed, shallowRef, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
-import RocketImage from '@/components/RocketImage.vue'
-import RocketPhotoSkeleton from '@/components/RocketPhotoSkeleton.vue'
-import type { Rocket } from '@/data/rockets'
-import { useRockets } from '@/stores/rockets'
+import { computed, shallowRef, watch } from "vue";
+import { RouterLink, useRoute } from "vue-router";
+import RocketImage from "@/components/RocketImage.vue";
+import RocketPhotoSkeleton from "@/components/RocketPhotoSkeleton.vue";
+import type { Rocket } from "@/data/rockets";
+import { useRockets } from "@/stores/rockets";
 
 type DetailState =
-  | { status: 'loading' | 'missing' }
-  | { status: 'error'; message: string }
-  | { status: 'ready'; rocket: Rocket }
+  | { status: "loading" | "missing" }
+  | { status: "error"; message: string }
+  | { status: "ready"; rocket: Rocket };
 
-const route = useRoute()
-const { getRocket } = useRockets()
-const state = shallowRef<DetailState>({ status: 'loading' })
-const attempt = shallowRef(0)
+const route = useRoute();
+const { getRocket } = useRockets();
+const state = shallowRef<DetailState>({ status: "loading" });
+const attempt = shallowRef(0);
 const backTarget = computed(() => ({
-  name: 'rockets',
-  query: typeof route.query.q === 'string' ? { q: route.query.q } : {},
-  hash: '#catalog',
-}))
-const currency = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
+  name: "rockets",
+  query: typeof route.query.q === "string" ? { q: route.query.q } : {},
+  hash: "#catalog",
+}));
+const currency = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
   minimumFractionDigits: 0,
   maximumFractionDigits: 2,
-})
-const calendar = new Intl.DateTimeFormat('en-US', {
-  year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
-})
+});
+const calendar = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
 
 function formatFirstFlight(value: string | null) {
-  const date = value ? Date.parse(value) : NaN
-  return Number.isFinite(date) ? calendar.format(date) : 'Not available'
+  const date = value ? Date.parse(value) : NaN;
+  return Number.isFinite(date) ? calendar.format(date) : "Not available";
 }
 
-watch([() => route.params.id, attempt], async ([id], _previous, onCleanup) => {
-  if (typeof id !== 'string' || !id) {
-    state.value = { status: 'missing' }
-    return
-  }
-  const controller = new AbortController()
-  onCleanup(() => controller.abort())
-  state.value = { status: 'loading' }
-  try {
-    const rocket = await getRocket(id, controller.signal)
-    if (!controller.signal.aborted) {
-      state.value = rocket ? { status: 'ready', rocket } : { status: 'missing' }
+watch(
+  [() => route.params.id, attempt],
+  async ([id], _previous, onCleanup) => {
+    if (typeof id !== "string" || !id) {
+      state.value = { status: "missing" };
+      return;
     }
-  } catch (error) {
-    if (!controller.signal.aborted) {
-      state.value = {
-        status: 'error',
-        message: error instanceof Error ? error.message : 'There was a problem retrieving its details.',
+    const controller = new AbortController();
+    onCleanup(() => controller.abort());
+    state.value = { status: "loading" };
+    try {
+      const rocket = await getRocket(id, controller.signal);
+      if (!controller.signal.aborted) {
+        state.value = rocket
+          ? { status: "ready", rocket }
+          : { status: "missing" };
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        state.value = {
+          status: "error",
+          message:
+            error instanceof Error
+              ? error.message
+              : "There was a problem retrieving its details.",
+        };
       }
     }
-  }
-}, { immediate: true })
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
@@ -66,7 +78,11 @@ watch([() => route.params.id, attempt], async ([id], _previous, onCleanup) => {
       Back to catalog
     </RouterLink>
 
-    <article v-if="state.status === 'ready'" class="detail-layout" aria-labelledby="rocket-name">
+    <article
+      v-if="state.status === 'ready'"
+      class="detail-layout"
+      aria-labelledby="rocket-name"
+    >
       <h1 id="rocket-name" class="detail-title">{{ state.rocket.name }}</h1>
       <RocketImage
         class="detail-image"
@@ -76,7 +92,9 @@ watch([() => route.params.id, attempt], async ([id], _previous, onCleanup) => {
         show-skeleton
       />
       <div class="detail-body">
-        <p class="detail-description">{{ state.rocket.description || 'Description unavailable.' }}</p>
+        <p class="detail-description">
+          {{ state.rocket.description || "Description unavailable." }}
+        </p>
         <h2 class="facts-title">Flight specifications</h2>
         <dl class="flight-data">
           <div class="fact">
@@ -85,11 +103,17 @@ watch([() => route.params.id, attempt], async ([id], _previous, onCleanup) => {
           </div>
           <div class="fact">
             <dt>Country</dt>
-            <dd>{{ state.rocket.country || 'Not available' }}</dd>
+            <dd>{{ state.rocket.country || "Not available" }}</dd>
           </div>
           <div class="fact">
             <dt>Cost per launch</dt>
-            <dd>{{ state.rocket.launchCost === null ? 'Not available' : currency.format(state.rocket.launchCost) }}</dd>
+            <dd>
+              {{
+                state.rocket.launchCost === null
+                  ? "Not available"
+                  : currency.format(state.rocket.launchCost)
+              }}
+            </dd>
           </div>
         </dl>
       </div>
@@ -97,27 +121,38 @@ watch([() => route.params.id, attempt], async ([id], _previous, onCleanup) => {
     <template v-else-if="state.status === 'loading'">
       <p class="loading-announcement" role="status">Loading rocket details…</p>
       <div class="detail-layout detail-skeleton" aria-hidden="true">
-        <div class="detail-title"><span class="skeleton-line skeleton-name" /></div>
+        <div class="detail-title">
+          <span class="skeleton-line skeleton-name" />
+        </div>
         <RocketPhotoSkeleton class="detail-image" />
         <div class="detail-body">
           <div class="skeleton-description">
             <span v-for="line in 3" :key="line" class="skeleton-line" />
           </div>
-          <div class="facts-title"><span class="skeleton-line skeleton-subtitle" /></div>
+          <div class="facts-title">
+            <span class="skeleton-line skeleton-subtitle" />
+          </div>
           <div v-for="row in 3" :key="row" class="fact skeleton-fact">
             <span class="skeleton-line" /><span class="skeleton-line" />
           </div>
         </div>
       </div>
     </template>
-    <section v-else-if="state.status === 'error'" class="status-panel" role="alert">
+    <section
+      v-else-if="state.status === 'error'"
+      class="status-panel"
+      role="alert"
+    >
       <h1 class="status-title">Could not load this rocket</h1>
       <p class="status-message">{{ state.message }}</p>
       <button type="button" class="button" @click="attempt++">Retry</button>
     </section>
     <section v-else class="status-panel">
       <h1 class="status-title">Rocket not found</h1>
-      <p class="status-message">This rocket is unavailable. Return to the catalog to explore other rockets.</p>
+      <p class="status-message">
+        This rocket is unavailable. Return to the catalog to explore other
+        rockets.
+      </p>
     </section>
   </div>
 </template>
@@ -134,7 +169,7 @@ watch([() => route.params.id, attempt], async ([id], _previous, onCleanup) => {
   min-height: 44px;
   margin-bottom: clamp(12px, 2vw, 22px);
   color: var(--accent);
-  font-size: .9rem;
+  font-size: 0.9rem;
   font-weight: 620;
   text-decoration: none;
 }
@@ -161,13 +196,15 @@ watch([() => route.params.id, attempt], async ([id], _previous, onCleanup) => {
   --inset: clamp(26px, 3.3vw, 52px);
 }
 
-.detail-image { grid-area: image; }
+.detail-image {
+  grid-area: image;
+}
 .detail-title {
   grid-area: title;
   margin: 0;
   padding: var(--inset) var(--inset) 0;
-  font: 600 clamp(2.8rem, 5.2vw, 5.1rem)/.99 var(--display);
-  letter-spacing: -.028em;
+  font: 600 clamp(2.8rem, 5.2vw, 5.1rem)/0.99 var(--display);
+  letter-spacing: -0.028em;
   overflow-wrap: anywhere;
 }
 
@@ -192,10 +229,12 @@ watch([() => route.params.id, attempt], async ([id], _previous, onCleanup) => {
   color: var(--ink);
   font-size: 1.06rem;
   font-weight: 680;
-  letter-spacing: -.025em;
+  letter-spacing: -0.025em;
 }
 
-.flight-data { margin: 0; }
+.flight-data {
+  margin: 0;
+}
 
 .fact {
   display: grid;
@@ -208,14 +247,14 @@ watch([() => route.params.id, attempt], async ([id], _previous, onCleanup) => {
 
 .fact dt {
   color: var(--muted);
-  font-size: .9rem;
+  font-size: 0.9rem;
 }
 
 .fact dd {
   margin: 0;
   color: var(--ink);
   text-align: end;
-  font-size: .97rem;
+  font-size: 0.97rem;
   font-weight: 620;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -234,18 +273,39 @@ watch([() => route.params.id, attempt], async ([id], _previous, onCleanup) => {
 
 .skeleton-line {
   display: block;
-  height: .78rem;
+  height: 0.78rem;
   border-radius: 4px;
   background: var(--line);
 }
 
-.skeleton-name { width: 72%; height: .7em; margin-block: .145em; }
-.skeleton-description { display: grid; gap: .85rem; padding-block: .45rem; }
-.skeleton-description :last-child { width: 66%; }
-.skeleton-subtitle { width: 9rem; height: 1rem; }
-.skeleton-fact { align-items: center; min-height: 3.15rem; }
-.skeleton-fact > :first-child { width: 58%; }
-.skeleton-fact > :last-child { justify-self: end; width: 65%; }
+.skeleton-name {
+  width: 72%;
+  height: 0.7em;
+  margin-block: 0.145em;
+}
+.skeleton-description {
+  display: grid;
+  gap: 0.85rem;
+  padding-block: 0.45rem;
+}
+.skeleton-description :last-child {
+  width: 66%;
+}
+.skeleton-subtitle {
+  width: 9rem;
+  height: 1rem;
+}
+.skeleton-fact {
+  align-items: center;
+  min-height: 3.15rem;
+}
+.skeleton-fact > :first-child {
+  width: 58%;
+}
+.skeleton-fact > :last-child {
+  justify-self: end;
+  width: 65%;
+}
 
 .status-panel {
   padding: clamp(24px, 5vw, 64px);
@@ -261,11 +321,19 @@ watch([() => route.params.id, attempt], async ([id], _previous, onCleanup) => {
   font: 600 clamp(2rem, 4vw, 3rem)/1.05 var(--display);
 }
 
-.status-message { margin: 0; overflow-wrap: anywhere; }
-.status-panel .button { margin-top: 20px; }
+.status-message {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.status-panel .button {
+  margin-top: 20px;
+}
 
 @media (hover: hover) and (pointer: fine) {
-  .back-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .back-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 @media (max-width: 760px) {
@@ -282,7 +350,11 @@ watch([() => route.params.id, attempt], async ([id], _previous, onCleanup) => {
     font-size: clamp(2.55rem, 8.3vw, 4rem);
   }
 
-  .detail-image { aspect-ratio: 1.65; }
-  .detail-body { padding-block: var(--inset); }
+  .detail-image {
+    aspect-ratio: 1.65;
+  }
+  .detail-body {
+    padding-block: var(--inset);
+  }
 }
 </style>

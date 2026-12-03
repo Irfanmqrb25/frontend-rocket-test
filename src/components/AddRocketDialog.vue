@@ -1,37 +1,39 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
-import { safeImageUrl, type RocketDraft } from '@/data/rockets'
+import { onBeforeUnmount, onMounted, useTemplateRef } from "vue";
+import { safeImageUrl, type RocketDraft } from "@/data/rockets";
 
 const emit = defineEmits<{
-  close: []
-  save: [draft: RocketDraft]
-}>()
+  close: [];
+  save: [draft: RocketDraft];
+}>();
 
-const dialog = useTemplateRef<HTMLDialogElement>('dialog')
+const dialog = useTemplateRef<HTMLDialogElement>("dialog");
 
-onMounted(() => dialog.value?.showModal())
-onBeforeUnmount(() => dialog.value?.close())
+onMounted(() => dialog.value?.showModal());
+onBeforeUnmount(() => dialog.value?.close());
 
 function validateImage(event: Event) {
-  const input = event.currentTarget as HTMLInputElement
-  input.setCustomValidity(input.value && !safeImageUrl(input.value)
-    ? 'Use an HTTPS image URL without a username or password.'
-    : '')
+  const input = event.currentTarget as HTMLInputElement;
+  input.setCustomValidity(
+    input.value && !safeImageUrl(input.value)
+      ? "Use an HTTPS image URL without a username or password."
+      : "",
+  );
 }
 
 function save(event: SubmitEvent) {
-  const fields = new FormData(event.currentTarget as HTMLFormElement)
-  const read = (key: keyof RocketDraft) => String(fields.get(key) ?? '').trim()
-  const launchCost = read('launchCost')
+  const fields = new FormData(event.currentTarget as HTMLFormElement);
+  const read = (key: keyof RocketDraft) => String(fields.get(key) ?? "").trim();
+  const launchCost = read("launchCost");
 
-  emit('save', {
-    name: read('name'),
-    description: read('description') || null,
-    imageUrl: safeImageUrl(read('imageUrl')),
-    country: read('country') || null,
-    firstFlight: read('firstFlight') || null,
+  emit("save", {
+    name: read("name"),
+    description: read("description") || null,
+    imageUrl: safeImageUrl(read("imageUrl")),
+    country: read("country") || null,
+    firstFlight: read("firstFlight") || null,
     launchCost: launchCost ? Number(launchCost) : null,
-  })
+  });
 }
 </script>
 
@@ -46,7 +48,8 @@ function save(event: SubmitEvent) {
     <header class="dialog-header">
       <h2 id="add-rocket-title" class="dialog-title">Add a rocket</h2>
       <p id="add-rocket-help" class="dialog-help">
-        Only the name is required. Your rocket stays in this tab until you reload.
+        Only the name is required. Your rocket stays in this tab until you
+        reload.
       </p>
     </header>
 
@@ -61,23 +64,34 @@ function save(event: SubmitEvent) {
           pattern=".*\S.*"
           title="Enter a name with at least one visible character."
           autofocus
-        >
+        />
       </label>
       <label class="form-field full-width">
         Description
-        <textarea class="form-control form-textarea" name="description" rows="2" />
+        <textarea
+          class="form-control form-textarea"
+          name="description"
+          rows="2"
+        />
       </label>
       <label class="form-field">
         Country
-        <input class="form-control" name="country" type="text">
+        <input class="form-control" name="country" type="text" />
       </label>
       <label class="form-field">
         First flight
-        <input class="form-control" name="firstFlight" type="date">
+        <input class="form-control" name="firstFlight" type="date" />
       </label>
       <label class="form-field">
         Cost per launch (USD)
-        <input class="form-control" name="launchCost" type="number" min="0" step="any" inputmode="decimal">
+        <input
+          class="form-control"
+          name="launchCost"
+          type="number"
+          min="0"
+          step="any"
+          inputmode="decimal"
+        />
       </label>
       <label class="form-field">
         Image URL
@@ -89,10 +103,12 @@ function save(event: SubmitEvent) {
           autocapitalize="none"
           spellcheck="false"
           @input="validateImage"
-        >
+        />
       </label>
       <footer class="dialog-actions full-width">
-        <button class="button" type="button" @click="emit('close')">Cancel</button>
+        <button class="button" type="button" @click="emit('close')">
+          Cancel
+        </button>
         <button class="button button--primary" type="submit">Add rocket</button>
       </footer>
     </form>
@@ -115,7 +131,9 @@ function save(event: SubmitEvent) {
   --dialog-inset: clamp(18px, 4vw, 32px);
 }
 
-.rocket-dialog::backdrop { background: rgb(13 25 48 / 55%); }
+.rocket-dialog::backdrop {
+  background: rgb(13 25 48 / 55%);
+}
 
 .dialog-header {
   padding: var(--dialog-inset);
@@ -126,14 +144,14 @@ function save(event: SubmitEvent) {
 .dialog-title {
   margin: 0;
   font: 600 clamp(2rem, 5vw, 2.65rem)/1.05 var(--display);
-  letter-spacing: -.025em;
+  letter-spacing: -0.025em;
 }
 
 .dialog-help {
-  margin: .6rem 0 0;
+  margin: 0.6rem 0 0;
   max-width: 45ch;
   color: var(--muted);
-  font-size: .9rem;
+  font-size: 0.9rem;
   line-height: 1.5;
 }
 
@@ -144,14 +162,16 @@ function save(event: SubmitEvent) {
   padding: var(--dialog-inset);
 }
 
-.full-width { grid-column: 1 / -1; }
+.full-width {
+  grid-column: 1 / -1;
+}
 
 .form-field {
   display: grid;
   min-width: 0;
   align-content: start;
   gap: 6px;
-  font-size: .87rem;
+  font-size: 0.87rem;
   font-weight: 620;
 }
 
@@ -159,7 +179,7 @@ function save(event: SubmitEvent) {
   width: 100%;
   min-width: 0;
   min-height: 44px;
-  padding: .58rem .7rem;
+  padding: 0.58rem 0.7rem;
   border: 1px solid color-mix(in srgb, var(--muted) 74%, var(--surface));
   border-radius: 7px;
   background: var(--surface);
@@ -169,8 +189,12 @@ function save(event: SubmitEvent) {
   line-height: 1.35;
 }
 
-.form-control::placeholder { color: var(--muted); }
-.form-textarea { resize: vertical; }
+.form-control::placeholder {
+  color: var(--muted);
+}
+.form-textarea {
+  resize: vertical;
+}
 
 .dialog-actions {
   display: flex;
@@ -183,6 +207,9 @@ function save(event: SubmitEvent) {
 }
 
 @media (max-width: 28rem) {
-  .rocket-form { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .rocket-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
 }
 </style>

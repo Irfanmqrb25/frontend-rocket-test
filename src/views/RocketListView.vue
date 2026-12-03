@@ -1,56 +1,64 @@
 <script setup lang="ts">
-import { computed, onMounted, shallowRef, useTemplateRef } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import AddRocketDialog from '@/components/AddRocketDialog.vue'
-import CatalogHero from '@/components/CatalogHero.vue'
-import RocketCard from '@/components/RocketCard.vue'
-import type { RocketDraft } from '@/data/rockets'
-import { useRockets } from '@/stores/rockets'
+import { computed, onMounted, shallowRef, useTemplateRef } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import AddRocketDialog from "@/components/AddRocketDialog.vue";
+import CatalogHero from "@/components/CatalogHero.vue";
+import RocketCard from "@/components/RocketCard.vue";
+import type { RocketDraft } from "@/data/rockets";
+import { useRockets } from "@/stores/rockets";
 
-const route = useRoute()
-const router = useRouter()
-const { rockets, listStatus, listError, loadList, addRocket } = useRockets()
-const dialogOpen = shallowRef(false)
-const announcement = shallowRef('')
-const searchInput = useTemplateRef<HTMLInputElement>('searchInput')
+const route = useRoute();
+const router = useRouter();
+const { rockets, listStatus, listError, loadList, addRocket } = useRockets();
+const dialogOpen = shallowRef(false);
+const announcement = shallowRef("");
+const searchInput = useTemplateRef<HTMLInputElement>("searchInput");
 
 const search = computed({
-  get: () => typeof route.query.q === 'string' ? route.query.q : '',
+  get: () => (typeof route.query.q === "string" ? route.query.q : ""),
   set(value: string) {
-    void router.replace({ query: { ...route.query, q: value || undefined }, hash: route.hash })
+    void router.replace({
+      query: { ...route.query, q: value || undefined },
+      hash: route.hash,
+    });
   },
-})
+});
 const filteredRockets = computed(() => {
-  const needle = search.value.trim().toLowerCase()
-  return rockets.value.filter(rocket => rocket.name.toLowerCase().includes(needle))
-})
-const loading = computed(() => listStatus.value === 'idle' || listStatus.value === 'loading')
+  const needle = search.value.trim().toLowerCase();
+  return rockets.value.filter((rocket) =>
+    rocket.name.toLowerCase().includes(needle),
+  );
+});
+const loading = computed(
+  () => listStatus.value === "idle" || listStatus.value === "loading",
+);
 const countLabel = computed(() => {
-  const count = filteredRockets.value.length
-  const total = rockets.value.length
-  if (search.value.trim()) return `${count} of ${total} ${total === 1 ? 'rocket' : 'rockets'}`
-  return `${count} ${count === 1 ? 'rocket' : 'rockets'}`
-})
+  const count = filteredRockets.value.length;
+  const total = rockets.value.length;
+  if (search.value.trim())
+    return `${count} of ${total} ${total === 1 ? "rocket" : "rockets"}`;
+  return `${count} ${count === 1 ? "rocket" : "rockets"}`;
+});
 
 onMounted(() => {
-  if (listStatus.value === 'idle') void loadList()
-})
+  if (listStatus.value === "idle") void loadList();
+});
 
 function saveRocket(draft: RocketDraft) {
-  const rocket = addRocket(draft)
-  dialogOpen.value = false
-  search.value = ''
-  announcement.value = `${rocket.name} added to the catalog.`
+  const rocket = addRocket(draft);
+  dialogOpen.value = false;
+  search.value = "";
+  announcement.value = `${rocket.name} added to the catalog.`;
 }
 
 function openDialog() {
-  announcement.value = ''
-  dialogOpen.value = true
+  announcement.value = "";
+  dialogOpen.value = true;
 }
 
 function clearSearch() {
-  search.value = ''
-  searchInput.value?.focus()
+  search.value = "";
+  searchInput.value?.focus();
 }
 </script>
 
@@ -68,7 +76,8 @@ function clearSearch() {
           v-if="rockets.length || listStatus === 'ready'"
           class="result-count"
           role="status"
-        >{{ countLabel }}</span>
+          >{{ countLabel }}</span
+        >
       </div>
       <div class="catalog-controls">
         <label class="search-field">
@@ -82,7 +91,7 @@ function clearSearch() {
             placeholder="Search rockets"
             aria-label="Search rockets by name"
             autocomplete="off"
-          >
+          />
         </label>
         <button
           class="button button--primary add-button"
@@ -96,12 +105,10 @@ function clearSearch() {
       </div>
     </div>
     <p class="notice" role="status">{{ announcement }}</p>
-    <div
-      v-if="listStatus === 'error'"
-      class="catalog-status"
-      role="alert"
-    >
-      <p class="state-message">{{ listError || 'The rocket catalog could not be loaded.' }}</p>
+    <div v-if="listStatus === 'error'" class="catalog-status" role="alert">
+      <p class="state-message">
+        {{ listError || "The rocket catalog could not be loaded." }}
+      </p>
       <button type="button" class="button" @click="loadList()">Retry</button>
     </div>
     <p v-if="loading" class="loading-message" role="status">Loading rockets…</p>
@@ -110,13 +117,19 @@ function clearSearch() {
         <RocketCard :rocket="rocket" :search="search" />
       </li>
     </ul>
-    <div v-else-if="loading" class="rocket-grid loading-grid" aria-hidden="true">
+    <div
+      v-else-if="loading"
+      class="rocket-grid loading-grid"
+      aria-hidden="true"
+    >
       <div v-for="n in 3" :key="n" class="loading-card" />
     </div>
     <div v-else-if="rockets.length && search.trim()" class="empty-state">
       <h3 class="state-title">No matching rockets</h3>
       <p class="state-message">Try a different rocket name.</p>
-      <button type="button" class="button" @click="clearSearch">Clear search</button>
+      <button type="button" class="button" @click="clearSearch">
+        Clear search
+      </button>
     </div>
     <div v-else-if="listStatus === 'ready'" class="empty-state">
       <h3 class="state-title">No rockets yet</h3>
@@ -162,14 +175,14 @@ function clearSearch() {
   font-size: clamp(2rem, 3.1vw, 2.8rem);
   line-height: 1.1;
   font-weight: 600;
-  letter-spacing: -.025em;
+  letter-spacing: -0.025em;
 }
 
 .result-count,
 .loading-message,
 .notice {
   color: var(--muted);
-  font-size: .88rem;
+  font-size: 0.88rem;
 }
 
 .result-count {
@@ -177,7 +190,9 @@ function clearSearch() {
   font-variant-numeric: tabular-nums;
 }
 
-.catalog-controls { gap: 9px; }
+.catalog-controls {
+  gap: 9px;
+}
 
 .search-field {
   display: flex;
@@ -214,7 +229,7 @@ function clearSearch() {
   width: 6px;
   height: 1.6px;
   background: var(--muted);
-  content: '';
+  content: "";
   transform: rotate(45deg);
 }
 
@@ -227,12 +242,22 @@ function clearSearch() {
   outline: none;
   color: var(--ink);
   background: transparent;
-  font-size: .9rem;
+  font-size: 0.9rem;
 }
 
-.search-input::placeholder { color: var(--muted); opacity: 1; }
-.add-button { white-space: nowrap; flex-shrink: 0; }
-.plus { font-size: 1.18rem; line-height: 1; font-weight: 450; }
+.search-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.add-button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.plus {
+  font-size: 1.18rem;
+  line-height: 1;
+  font-weight: 450;
+}
 
 .rocket-grid {
   display: grid;
@@ -244,9 +269,16 @@ function clearSearch() {
 }
 
 .notice,
-.loading-message { margin: 0 0 16px; }
-.notice:empty { margin: 0; }
-.notice, .state-message { overflow-wrap: anywhere; }
+.loading-message {
+  margin: 0 0 16px;
+}
+.notice:empty {
+  margin: 0;
+}
+.notice,
+.state-message {
+  overflow-wrap: anywhere;
+}
 
 .loading-card {
   aspect-ratio: 1.8;
@@ -279,30 +311,55 @@ function clearSearch() {
 .state-title {
   margin: 0 0 8px;
   font-size: 1.45rem;
-  letter-spacing: -.035em;
+  letter-spacing: -0.035em;
 }
 
-.state-message { margin: 0; color: var(--muted); }
-.empty-state .button { margin-top: 20px; }
+.state-message {
+  margin: 0;
+  color: var(--muted);
+}
+.empty-state .button {
+  margin-top: 20px;
+}
 
 @media (max-width: 850px) {
-  .rocket-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .loading-card:last-child { display: none; }
+  .rocket-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .loading-card:last-child {
+    display: none;
+  }
 }
 
 @media (max-width: 690px) {
-  .catalog-controls { width: 100%; }
-  .search-field { flex: 1; min-width: 0; }
-  .search-input { font-size: 1rem; }
+  .catalog-controls {
+    width: 100%;
+  }
+  .search-field {
+    flex: 1;
+    min-width: 0;
+  }
+  .search-input {
+    font-size: 1rem;
+  }
 }
 
 @media (max-width: 540px) {
-  .rocket-grid { grid-template-columns: minmax(0, 1fr); }
-  .loading-card:not(:first-child) { display: none; }
+  .rocket-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .loading-card:not(:first-child) {
+    display: none;
+  }
 }
 
 @media (max-width: 360px) {
-  .search-field { gap: 7px; padding-inline: 9px; }
-  .add-button { padding-inline: 10px; }
+  .search-field {
+    gap: 7px;
+    padding-inline: 9px;
+  }
+  .add-button {
+    padding-inline: 10px;
+  }
 }
 </style>

@@ -1,0 +1,57 @@
+@font-face {
+  font-family: 'DM Sans';
+  src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --ink: #22261f;
+  --muted: #565d54;
+  --line: #d2d3c7;
+  --paper: #f8f7f2;
+  --accent: #f5bd60;
+  --gutter: clamp(18px, 5.5vw, 80px);
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  color: var(--ink);
+  background: var(--paper);
+  font: 400 100%/1.5 'DM Sans', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 280px; }
+#app { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #996000; outline-offset: 4px; }
+main:focus { outline: none; }
+::selection { background: #ffdb93; color: #211c14; }
+.container { width: min(calc(100% - 2 * var(--gutter)), 1260px); margin-inline: auto; }
+.button {
+  display: inline-flex; justify-content: center; align-items: center; gap: 9px;
+  min-height: 44px; padding: 9px 17px; border: 1px solid var(--line); border-radius: 6px;
+  color: var(--ink); background: var(--paper); text-decoration: none; font-size: .9rem; font-weight: 620;
+}
+.button--primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+@media (hover: hover) and (pointer: fine) {
+  .button:hover { border-color: var(--ink); }
+  .button--primary:hover { background: #3a4034; }
+}
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .button:active:not(:focus-visible) { transform: scale(.98); }
+}
+.skip-link { position: absolute; z-index: 5; inset-block-start: 6px; inset-inline-start: 6px; transform: translateY(-160%); background: var(--paper); padding: 8px 16px; }
+.skip-link:focus { transform: none; }

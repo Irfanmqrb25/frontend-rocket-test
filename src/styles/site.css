@@ -1,0 +1,66 @@
+@font-face {
+  font-family: 'DM Sans';
+  src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  src: url('@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --paper: #f6f7fb;
+  --surface: #fff;
+  --ink: #17243c;
+  --muted: #526179;
+  --line: #d8deea;
+  --accent: #2947ad;
+  --tint: #e5eaff;
+  --display: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+  --gutter: clamp(18px, 4.8vw, 76px);
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  color: var(--ink);
+  background: var(--paper);
+  font: 400 100%/1.5 'DM Sans', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { min-width: 280px; margin: 0; }
+#app { display: flex; flex-direction: column; min-height: 100vh; }
+main { flex: 1; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+main:focus { outline: none; }
+::selection { color: var(--ink); background: #c8d3ff; }
+.container { width: min(calc(100% - 2 * var(--gutter)), 1260px); margin-inline: auto; }
+
+.button {
+  display: inline-flex; justify-content: center; align-items: center; gap: .55rem;
+  min-height: 44px; max-width: 100%; padding: .65rem 1.06rem;
+  border: 1px solid #91a0b6; border-radius: 9px;
+  color: var(--ink); background: var(--surface); text-decoration: none;
+  font-size: .9rem; line-height: 1.3; font-weight: 650;
+}
+.button--primary { color: #fff; background: var(--accent); border-color: var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  .button:hover { background: #edf0f9; border-color: var(--accent); }
+  .button--primary:hover { color: #fff; background: #20368a; border-color: #20368a; }
+}
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .button:active:not(:focus-visible) { transform: scale(.98); }
+}
+.skip-link {
+  position: absolute; z-index: 5; inset: 6px auto auto 6px; transform: translateY(-160%);
+  padding: .5rem 1rem; background: var(--surface);
+}
+.skip-link:focus { transform: none; }

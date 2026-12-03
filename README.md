@@ -1,5 +1,41 @@
 # Allo Bank Frontend Technical Assignment
 
+## Running Orbit Atlas locally
+
+Orbit Atlas implements the assignment in Vue 3, TypeScript and Vue Router. Use Node.js 22.13 or newer in the 22.x line, or Node.js 24+. From the project directory, run:
+
+```sh
+npm ci --ignore-scripts
+npm run dev
+```
+
+Open the loopback URL printed by Vite (normally `http://127.0.0.1:3000`). The app reads the public development API directly from the browser. Internet access is required to fetch rocket data and remote rocket images. The cover photo and fonts are served locally.
+
+- Browse the catalog at `/`, search by rocket name, or open `/rockets/:id` directly. The search survives navigation to a detail page and back.
+- Choose **Add rocket** to add an entry to the current tab. Only the name is required. New entries remain available while navigating and expire on reload.
+- The app shows loading and retry states, preserves locally added entries during API outages, and displays fallbacks for unavailable fields and images.
+
+### Verification
+
+```sh
+npm test
+npm run lint
+npm run build
+npm run preview
+```
+
+The production build is written to `dist/`. If you host the build, configure the static server to return `index.html` for application routes such as `/rockets/164`.
+
+### Implementation
+
+- `src/data/rockets.ts` reads the Launch Library 2.2.0 list and detail endpoints and normalizes optional fields.
+- `src/stores/rockets.ts` owns the in-memory catalog, request state, detail cache and local additions.
+- `src/views/` coordinates the two routes. Cards, images and the add form live in `src/components/`.
+
+The cover shows Falcon Heavy launching the Psyche spacecraft on October 13, 2023. Photograph by NASA/Kevin O’Connell & Kevin Davis. [NASA image archive](https://images.nasa.gov/details/KSC-20231013-PH-KED04_0019)
+
+## Original assignment
+
 In this assignment, you’re assigned to create a website that displays rockets. This website only has two screens: rocket list screen and rocket detail screen. Here are the requirements:
 
 ### Functional Requirements
